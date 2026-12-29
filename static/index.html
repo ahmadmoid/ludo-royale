@@ -207,23 +207,17 @@
     </section>
     <!-- صفحه بازی -->
     <section id="gameScreen" class="screen game-screen" hidden>
-      <header class="game-header">
-        <button id="backButton" class="icon-button" type="button">
-          ⬅️
-        </button>
-        <h2 id="gameModeTitle">بازی لدو</h2>
-        <button class="icon-button" type="button" aria-label="تنظیمات">
-          <img src="/static/assets/icon-settings.png" alt="تنظیمات">
-        </button>
+      <header class="game-header compact-game-header">
+        <button id="backButton" class="back-pill" type="button">↩️ بازگشت</button>
       </header>
       <section class="board-area">
         <div id="board3d" class="board3d" aria-label="تخته بازی لودو"></div>
       </section>
       <section class="game-controls">
         <div class="dice-row">
-          <span id="turnIndicator" class="turn-indicator" aria-live="polite">نوبت بازیکن قرمز</span>
-          <button id="rollButton" class="dice-button" type="button" aria-label="انداختن تاس">🎲</button>
-          <span id="diceValue" class="dice-value" aria-live="polite">—</span>
+          <span id="turnIndicator" class="turn-indicator" aria-live="polite">قرمز</span>
+          <button id="rollButton" class="dice-button" type="button" aria-label="تاس">🎲</button>
+          <span id="diceValue" class="dice-value" aria-live="polite" hidden>—</span>
         </div>
         <p id="status" class="status" aria-live="polite" hidden></p>
       </section>
