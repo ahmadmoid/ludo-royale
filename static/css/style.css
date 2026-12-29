@@ -2,17 +2,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
 
 /* =========================================
-   LUDO ROYALE — ROYAL GLASS THEME
+   LUDO ROYALE — ROYAL GLASS COMPLETE THEME
    ========================================= */
 
 :root {
-  --red: #ff174f;
-  --red-dark: #a9003c;
-  --purple: #852cff;
-  --purple-dark: #30005f;
+  --navy: #10072b;
+  --purple: #7228bd;
+  --purple-light: #a94dff;
+  --red: #ff315e;
+  --green: #00d99b;
+  --orange: #ff8b32;
   --gold: #ffe27a;
-  --white: #fff;
-  --glass: rgba(255,255,255,.12);
+  --white: #ffffff;
 }
 
 * {
@@ -29,20 +30,20 @@ body {
 }
 
 html {
-  background: #10051f;
+  background: var(--navy);
 }
 
 body {
   direction: rtl;
   color: var(--white);
   font-family: 'Vazirmatn', sans-serif;
-  overflow: hidden;
+  overflow-x: hidden;
   background:
-    linear-gradient(rgba(15, 3, 35, .62), rgba(15, 3, 35, .78)),
-    url("/static/images/ludo-background.jpg") center / cover no-repeat,
-    radial-gradient(circle at 15% 20%, #a00053, transparent 45%),
-    radial-gradient(circle at 85% 70%, #4312a0, transparent 45%),
-    linear-gradient(145deg, #170526, #080d36);
+    radial-gradient(ellipse at 12% 20%, #ff752b45, transparent 35%),
+    radial-gradient(ellipse at 88% 25%, #8c36ff55, transparent 38%),
+    radial-gradient(ellipse at 50% 90%, #00d99b35, transparent 40%),
+    linear-gradient(145deg, #100629, #241052 48%, #10072b);
+  background-attachment: fixed;
 }
 
 button {
@@ -57,81 +58,104 @@ button {
 }
 
 /* =========================================
+   BACKGROUND — BLURRED LUDO BOARD PATTERN
+   ========================================= */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .17;
+  background:
+    linear-gradient(90deg, transparent 48%, #ffffff 49.5%, transparent 51%),
+    linear-gradient(0deg, transparent 48%, #ffffff 49.5%, transparent 51%);
+  background-size: 175px 175px;
+  filter: blur(2px);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 15% 35%, #ff743e55, transparent 32%),
+    radial-gradient(ellipse at 80% 60%, #00d99b44, transparent 36%),
+    radial-gradient(ellipse at 50% 15%, #a32aff44, transparent 40%);
+  filter: blur(55px);
+  animation: backgroundGlow 12s ease-in-out infinite alternate;
+}
+
+@keyframes backgroundGlow {
+  0% {
+    transform: translate(-2%, 2%) scale(1);
+    opacity: .55;
+  }
+  100% {
+    transform: translate(3%, -3%) scale(1.12);
+    opacity: .95;
+  }
+}
+
+/* =========================================
    APP LAYOUT
    ========================================= */
 
 .app-shell {
   position: relative;
+  z-index: 1;
   isolation: isolate;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  max-width: 620px;
+  min-height: 100svh;
   margin: 0 auto;
   overflow: hidden;
-  background: linear-gradient(
-    145deg,
-    rgba(29, 5, 67, .25),
-    rgba(7, 5, 35, .35)
-  );
-  box-shadow: 0 0 45px rgba(0,0,0,.35);
+  background:
+    linear-gradient(145deg, #180b3d88, #25104a66);
 }
 
 .screen {
   position: relative;
   z-index: 1;
   width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-
-.home-screen {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding-bottom: calc(72px + env(safe-area-inset-bottom));
-}
-
-.game-screen {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  min-height: 100svh;
 }
 
 /* =========================================
-   BACKGROUND LIGHT EFFECT
+   HOME SCREEN — NO SCROLL
    ========================================= */
 
-.app-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 10% 35%, #ff174f33, transparent 45%),
-    radial-gradient(ellipse at 90% 30%, #852cff44, transparent 45%);
-  filter: blur(28px);
+.home-screen {
+  height: 100svh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* =========================================
-   TOP HEADER
+   TOP BAR
    ========================================= */
 
 .topbar {
-  flex: 0 0 66px;
-  min-height: 66px;
+  flex: 0 0 68px;
+  min-height: 68px;
+  padding: 8px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 15px;
+  gap: 10px;
   background: linear-gradient(
     110deg,
-    rgba(255, 23, 79, .28),
-    rgba(104, 27, 190, .48),
-    rgba(42, 17, 104, .38)
+    #ff315e55,
+    #7138e899,
+    #087dce88
   );
-  border-bottom: 1px solid rgba(255,255,255,.3);
+  border-bottom: 1px solid #ffffff66;
+  box-shadow: 0 4px 20px #00123870;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
@@ -143,15 +167,15 @@ button {
 }
 
 .avatar {
-  width: 46px;
-  height: 46px;
+  width: 47px;
+  height: 47px;
   display: grid;
   place-items: center;
   font-size: 27px;
+  background: linear-gradient(145deg, #fff0a6, #d69b25);
+  border: 2px solid #ffe78c;
   border-radius: 14px;
-  border: 2px solid #ffe18a;
-  background: linear-gradient(145deg, #fff0a1, #d18a13);
-  box-shadow: 0 0 17px #ffcb4d88;
+  box-shadow: 0 0 18px #ffd34f77;
 }
 
 .profile strong,
@@ -165,66 +189,91 @@ button {
 }
 
 .profile small {
-  color: var(--gold);
+  color: #ffe17a;
   font-size: 11px;
 }
 
 .icon-button {
-  width: 44px;
-  height: 44px;
+  position: relative;
+  overflow: hidden;
+  min-width: 45px;
+  min-height: 45px;
   display: grid;
   place-items: center;
-  border-radius: 15px;
-  border: 1px solid #ffffffaa;
-  background: linear-gradient(140deg, #ff315f, #7824db);
-  box-shadow:
-    0 0 16px #d52bff77,
-    inset 0 1px 5px #ffffff77;
   font-size: 21px;
+  background: linear-gradient(135deg, #ff315eaa, #7138eebb);
+  border: 1px solid #ffffffbb;
+  border-radius: 15px;
+  box-shadow:
+    inset 0 1px 5px #ffffff66,
+    0 0 18px #8b35ff55;
+  backdrop-filter: blur(15px);
 }
 
 /* =========================================
-   GAME LOGO AND CROWN
+   GAME LOGO
    ========================================= */
 
 .game-logo {
   flex: 0 0 auto;
+  padding: 5px 10px 2px;
   text-align: center;
-  padding: 9px 8px 3px;
 }
 
 .crown {
-  height: 48px;
-  font-size: 43px;
-  line-height: 1;
-  transform: translateY(-3px);
-  filter: drop-shadow(0 4px 8px #ffb52d99);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  height: 53px;
+  font-size: 49px;
+  margin-bottom: 0;
+  filter:
+    drop-shadow(0 0 8px #ffd84d)
+    drop-shadow(0 5px 5px #08021e);
+  animation: crownFloat 3s ease-in-out infinite;
+}
+
+.crown::after {
+  content: "✦";
+  position: absolute;
+  top: 2px;
+  right: -16px;
+  color: #fff2a0;
+  font-size: 15px;
+  text-shadow: 0 0 12px #ffe66b;
+}
+
+@keyframes crownFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(2deg);
+  }
 }
 
 .game-logo h1 {
-  margin: -2px 0 0;
+  margin: 0;
   font-family: Arial, sans-serif;
-  font-size: clamp(34px, 9vw, 53px);
-  line-height: 1.05;
+  font-size: clamp(34px, 9.5vw, 53px);
   font-weight: 900;
   letter-spacing: -2px;
-  color: #fff;
+  color: #ffffff;
   text-shadow:
-    0 2px 0 #b16b11,
-    0 5px 0 #6c3100,
-    0 8px 13px #000b;
+    0 3px 0 #a86c00,
+    0 6px 0 #704100,
+    0 9px 12px #00163e;
 }
 
 .game-logo h1 span {
-  color: #ffdf69;
+  color: #ffe36c;
 }
 
 .game-logo p {
-  margin: 5px 0 2px;
-  color: #ffeaa2;
-  font-size: 12px;
+  margin: 3px 0 0;
+  color: #ffe7a0;
   font-weight: 800;
-  text-shadow: 0 2px 8px #000;
+  font-size: 12px;
 }
 
 /* =========================================
@@ -233,77 +282,66 @@ button {
 
 .main-game-action {
   flex: 0 0 auto;
-  width: 100%;
-  padding: 10px 22px 13px;
+  padding: 10px 17px;
 }
 
 .ludo-launch-button {
   position: relative;
-  width: 100%;
-  min-height: 104px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
   overflow: hidden;
+  width: 100%;
+  min-height: 112px;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  border: 2px solid #ffffffdd;
   border-radius: 29px;
-  border: 2px solid rgba(255,255,255,.85);
   background:
     linear-gradient(
-      110deg,
-      #ff174f 0%,
-      #b60065 38%,
-      #7520d5 72%,
-      #4a08a4 100%
+      115deg,
+      #00c982ee 0%,
+      #20dca0ed 34%,
+      #ff9b32ef 70%,
+      #ff6b20ef 100%
     );
   box-shadow:
-    inset 0 2px 8px #ffffff88,
-    inset 0 -5px 12px #33005288,
-    0 6px 0 #500052,
-    0 9px 25px #0008,
-    0 0 23px #d52aff99;
-  transition: transform .18s ease;
-}
-
-.ludo-launch-button::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border-radius: 23px;
-  border: 1px solid #ffffff55;
-  pointer-events: none;
+    inset 0 2px 12px #ffffff99,
+    inset 0 -5px 12px #164a3c55,
+    0 7px 0 #753c21,
+    0 12px 28px #ff852866,
+    0 0 28px #00e69b55;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  transition: transform .2s, filter .2s;
 }
 
 .ludo-launch-button:active {
-  transform: scale(.97);
+  transform: translateY(4px) scale(.98);
+  filter: brightness(1.15);
 }
 
 .ludo-title,
 .ludo-persian {
   position: relative;
   z-index: 1;
-  color: #ffe47a;
+  color: #fff9d9;
   font-size: clamp(27px, 7vw, 39px);
   font-weight: 900;
   text-shadow:
-    0 2px 0 #9b4a00,
-    0 4px 7px #26002f;
-}
-
-.ludo-title {
-  direction: ltr;
-  font-family: Arial, sans-serif;
+    0 2px 3px #6a3b17,
+    0 0 12px #ffffff88;
 }
 
 .ludo-dice {
   position: relative;
   z-index: 1;
-  font-size: 43px;
-  filter: drop-shadow(0 4px 5px #0008);
+  font-size: 48px;
+  filter: drop-shadow(0 4px 5px #56331988);
 }
 
 /* =========================================
-   FOUR GAME MODE CARDS
+   MENU GRID
    ========================================= */
 
 .menu-grid {
@@ -312,185 +350,228 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 11px;
-  padding: 3px 15px 12px;
+  gap: 10px;
+  padding: 5px 14px 9px;
 }
 
 .mode-card {
   position: relative;
+  overflow: hidden;
   min-width: 0;
   min-height: 0;
+  padding: 7px 5px;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   gap: 5px;
-  padding: 8px 5px;
-  overflow: hidden;
   text-align: center;
+  border: 1px solid #ffffffc9;
   border-radius: 23px;
-  border: 1px solid rgba(255,255,255,.8);
   background:
     linear-gradient(
-      140deg,
-      rgba(123, 35, 220, .78),
-      rgba(64, 10, 120, .82) 48%,
-      rgba(214, 20, 85, .68)
+      145deg,
+      #ffffff30,
+      #7626b866 48%,
+      #ff5c713b
     );
+  box-shadow:
+    inset 0 2px 8px #ffffff55,
+    inset 0 -5px 12px #12052d55,
+    0 8px 25px #05001888;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow:
-    inset 0 2px 5px #ffffff66,
-    inset 0 -3px 9px #18002f66,
-    0 5px 18px #0006,
-    0 0 13px #b32aff55;
-  transition: transform .16s ease, box-shadow .16s ease;
-}
-
-.mode-card::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px solid #ffffff35;
-  border-radius: 18px;
-  pointer-events: none;
+  transition: transform .2s, filter .2s;
 }
 
 .mode-card:active {
   transform: scale(.96);
-  box-shadow: 0 0 24px #ff287d99;
+  filter: brightness(1.2);
 }
 
 .mode-icon {
   font-size: clamp(27px, 7vw, 37px);
   line-height: 1.2;
-  filter: drop-shadow(0 3px 4px #0008);
 }
 
 .mode-card strong {
-  color: #ffe88b;
-  font-size: clamp(12px, 3.5vw, 15px);
+  color: #fff1a9;
+  font-size: clamp(12px, 3.6vw, 15px);
   font-weight: 900;
-  text-shadow: 0 2px 5px #0007;
 }
 
 .mode-card small {
-  color: #fff;
-  font-size: clamp(9px, 2.8vw, 11px);
-  font-weight: 600;
+  color: #f1e9ff;
+  font-size: clamp(9px, 2.8vw, 12px);
 }
 
 /* =========================================
-   BOTTOM NAVIGATION — THREE ITEMS
+   BOTTOM NAVIGATION
    ========================================= */
 
 .bottom-nav {
-  position: fixed;
-  z-index: 20;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  max-width: 620px;
-  min-height: 70px;
-  margin: 0 auto;
+  position: relative;
+  z-index: 10;
+  flex: 0 0 72px;
+  min-height: 72px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 6px 7px calc(6px + env(safe-area-inset-bottom));
+  gap: 5px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   background: linear-gradient(
     110deg,
-    rgba(51, 7, 112, .96),
-    rgba(104, 20, 158, .96),
-    rgba(147, 13, 83, .96)
+    #087c65ee,
+    #5622a9ee,
+    #b84c18ee
   );
-  border-top: 1px solid #ffffff77;
-  box-shadow: 0 -5px 24px #0007;
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  border-top: 1px solid #ffffffaa;
+  box-shadow: 0 -5px 25px #00143e88;
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
 }
 
 .bottom-nav button {
+  position: relative;
+  overflow: hidden;
   min-width: 0;
-  min-height: 54px;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 1px;
+  align-items: center;
+  gap: 2px;
   background: transparent;
-  border-radius: 15px;
   font-size: 23px;
+  border-radius: 15px;
 }
 
 .bottom-nav small {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .bottom-nav .active {
-  color: #ffe47a;
-  background: linear-gradient(140deg, #ff174f, #a80075);
-  border: 1px solid #ffffffbb;
+  color: #ffffff;
+  background: linear-gradient(120deg, #00c98b, #ff842d);
+  border: 1px solid #ffffffcc;
   box-shadow:
-    inset 0 1px 5px #ffffff88,
-    0 0 16px #ff315e88;
+    0 0 20px #ff9a4c88,
+    inset 0 2px 8px #ffffff99;
 }
 
 /* =========================================
-   GAME SCREEN HEADER
+   MAGIC STAR ANIMATION — EVERY 2 SECONDS
    ========================================= */
 
+.mode-card::after,
+.ludo-launch-button::after,
+.icon-button::after,
+.bottom-nav button::after,
+.extra-menu button::after,
+.primary-button::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -80%;
+  z-index: 3;
+  width: 42%;
+  height: 220%;
+  pointer-events: none;
+  transform: rotate(28deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ffffff22 25%,
+    #ffffffdd 50%,
+    #fff4b8aa 58%,
+    transparent 100%
+  );
+  filter: blur(2px);
+  animation: magicStar 2s ease-in-out infinite;
+}
+
+@keyframes magicStar {
+  0% {
+    left: -80%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    left: 140%;
+    opacity: 0;
+  }
+}
+
+/* =========================================
+   GAME SCREEN
+   ========================================= */
+
+.game-screen {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+
 .game-header {
-  flex: 0 0 58px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 12px;
-  background: linear-gradient(110deg, #a50055aa, #5012a9cc);
-  border-bottom: 1px solid #ffffff55;
+  padding: 8px 12px;
+  background: linear-gradient(
+    120deg,
+    #ff315e55,
+    #7138e899,
+    #087dce88
+  );
+  border-bottom: 1px solid #ffffff77;
+  backdrop-filter: blur(20px);
 }
 
 .game-header h2 {
   margin: 0;
-  color: var(--gold);
   font-size: 17px;
-  font-weight: 900;
+  color: #ffe58a;
 }
 
-/* =========================================
-   PLAYERS
-   ========================================= */
-
 .players-bar {
-  flex: 0 0 auto;
   display: flex;
-  gap: 9px;
-  padding: 8px 10px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
 }
 
 .player-card {
   flex: 1;
   min-width: 0;
+  padding: 8px;
   display: grid;
-  grid-template-columns: 37px 1fr;
+  grid-template-columns: 40px 1fr;
   align-items: center;
-  gap: 2px 7px;
-  padding: 7px;
-  border: 1px solid #ffffff88;
-  border-radius: 15px;
-  background: #ffffff1b;
-  backdrop-filter: blur(14px);
+  gap: 3px 8px;
+  border: 1px solid #ffffffaa;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff30, #7138e866);
+  backdrop-filter: blur(15px);
+  box-shadow:
+    inset 0 1px 4px #ffffff55,
+    0 5px 15px #0005;
 }
 
 .player-avatar {
-  width: 37px;
-  height: 37px;
+  width: 40px;
+  height: 40px;
+  grid-row: span 2;
   display: grid;
   place-items: center;
-  grid-row: span 2;
   border-radius: 10px;
   background: #ffffffdd;
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .player-card strong {
@@ -499,15 +580,17 @@ button {
 
 .player-card small {
   font-size: 10px;
-  color: var(--gold);
+  color: #ffe58a;
 }
 
 .red-player {
-  border-color: #ff476d;
+  border-color: #ff5964;
+  box-shadow: 0 0 12px #ff315e55;
 }
 
 .green-player {
-  border-color: #27e9a0;
+  border-color: #3eea92;
+  box-shadow: 0 0 12px #00e6a055;
 }
 
 /* =========================================
@@ -515,165 +598,136 @@ button {
    ========================================= */
 
 .board-area {
-  flex: 1 1 auto;
-  min-height: 0;
+  width: 100%;
+  padding: 6px 8px;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 5px 9px;
+  align-items: center;
 }
 
 .board3d {
   position: relative;
-  width: min(100%, calc(100dvh - 300px));
-  max-width: 560px;
+  width: 100%;
+  max-width: 620px;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  border: 1px solid #ffffffaa;
+  border: 1px solid #ffffffbb;
   border-radius: 18px;
-  background: #ffffff12;
+  background: linear-gradient(135deg, #ffffff22, #8b35ff33);
   box-shadow:
-    0 0 22px #a42aff55,
-    0 8px 22px #0007;
+    inset 0 1px 5px #ffffff55,
+    0 0 25px #8b35ff44,
+    0 0 35px #ff315e22,
+    0 10px 22px #00143e99;
+  backdrop-filter: blur(12px);
+  touch-action: pan-y;
 }
 
 .board3d canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
+  pointer-events: auto;
 }
 
 /* =========================================
-   DICE AND GAME CONTROLS
+   GAME CONTROLS
    ========================================= */
 
 .game-controls {
-  flex: 0 0 auto;
-  padding: 7px 13px;
+  padding: 10px 14px;
   text-align: center;
 }
 
 .current-player {
-  margin-bottom: 7px;
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: 900;
+  margin-bottom: 9px;
+  color: #ffe78c;
+  font-size: 14px;
+  font-weight: 800;
+  text-shadow: 0 2px 8px #0008;
 }
 
 .primary-button {
   position: relative;
-  width: 100%;
-  min-height: 51px;
   overflow: hidden;
-  border-radius: 17px;
-  border: 1px solid #ffffffbb;
-  background: linear-gradient(110deg, #ff174f, #9c25df);
+  width: 100%;
+  min-height: 59px;
+  padding: 10px;
+  border: 1px solid #ffffffcc;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #ff315e, #9b36ff 55%, #6335d9);
+  color: white;
+  font-size: 19px;
+  font-weight: 900;
   box-shadow:
     inset 0 2px 5px #ffffff66,
-    0 5px 0 #4b075b,
-    0 8px 15px #0007;
-  font-size: 17px;
-  font-weight: 900;
+    0 6px 0 #45116e,
+    0 8px 20px #00143e88,
+    0 0 25px #b43cff77;
+  transition: transform .12s;
 }
 
 .primary-button:active {
-  transform: translateY(3px);
+  transform: translateY(4px) scale(.98);
+  box-shadow: 0 2px 0 #45116e;
 }
 
 .status {
-  min-height: 19px;
-  margin: 6px 0 0;
-  color: #fff;
-  font-size: 11px;
+  min-height: 24px;
+  margin: 10px 0 0;
+  color: #e5eaff;
+  font-size: 12px;
+  text-shadow: 0 1px 8px #0008;
 }
 
 .game-footer {
-  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  padding: 6px 9px 9px;
+  gap: 7px;
+  padding: 10px;
 }
 
 .game-footer div {
-  padding: 6px 3px;
+  padding: 8px 4px;
   text-align: center;
-  border: 1px solid #ffffff55;
-  border-radius: 12px;
-  background: #ffffff16;
-  font-size: 10px;
+  border: 1px solid #ffffff77;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #ffffff22, #7138e866);
+  backdrop-filter: blur(12px);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 /* =========================================
-   SMALL SCREEN ADJUSTMENTS
+   RESPONSIVE
    ========================================= */
 
-@media (max-height: 760px) {
-  .topbar {
-    flex-basis: 56px;
-    min-height: 56px;
+@media (min-width: 650px) {
+  .app-shell {
+    max-width: 620px;
+    margin: 0 auto;
+    box-shadow: 0 0 45px #00143e;
   }
 
-  .avatar {
-    width: 39px;
-    height: 39px;
-    font-size: 23px;
+  .home-screen {
+    max-width: 620px;
+    margin: 0 auto;
   }
 
-  .game-logo {
-    padding-top: 4px;
-  }
-
-  .crown {
-    height: 36px;
-    font-size: 34px;
-  }
-
-  .game-logo h1 {
-    font-size: clamp(30px, 8vw, 43px);
-  }
-
-  .game-logo p {
-    margin: 3px 0 0;
-    font-size: 11px;
-  }
-
-  .main-game-action {
-    padding-top: 6px;
-    padding-bottom: 9px;
-  }
-
-  .ludo-launch-button {
-    min-height: 83px;
-  }
-
-  .mode-card {
-    gap: 3px;
-  }
-
-  .mode-icon {
-    font-size: 29px;
-  }
-
-  .bottom-nav {
-    min-height: 64px;
+  .game-screen {
+    padding: 10px;
   }
 }
 
-@media (max-height: 650px) {
-  .home-screen {
-    padding-bottom: 60px;
-  }
-
+@media (max-width: 380px) {
   .topbar {
-    flex-basis: 49px;
-    min-height: 49px;
+    flex-basis: 62px;
+    min-height: 62px;
   }
 
   .avatar {
-    width: 34px;
-    height: 34px;
-    font-size: 20px;
+    width: 42px;
+    height: 42px;
   }
 
   .game-logo {
@@ -681,55 +735,78 @@ button {
   }
 
   .crown {
-    height: 29px;
-    font-size: 28px;
+    height: 45px;
+    font-size: 43px;
   }
 
   .game-logo h1 {
-    font-size: 31px;
+    font-size: 34px;
   }
 
-  .game-logo p {
-    font-size: 10px;
+  .main-game-action {
+    padding: 7px 13px;
   }
 
   .ludo-launch-button {
-    min-height: 67px;
+    min-height: 94px;
   }
 
-  .ludo-title,
-  .ludo-persian {
-    font-size: 27px;
-  }
-
-  .ludo-dice {
-    font-size: 32px;
-  }
-
-  .menu-grid {
-    gap: 7px;
-    padding: 2px 10px 7px;
-  }
-
-  .mode-icon {
-    font-size: 24px;
-  }
-
-  .mode-card strong {
-    font-size: 11px;
-  }
-
-  .mode-card small {
-    font-size: 9px;
+  .mode-card {
+    border-radius: 19px;
   }
 
   .bottom-nav {
-    min-height: 57px;
+    flex-basis: 66px;
+    min-height: 66px;
+  }
+}
+
+@media (max-height: 760px) {
+  .topbar {
+    flex-basis: 58px;
+    min-height: 58px;
   }
 
-  .bottom-nav button {
-    min-height: 45px;
-    font-size: 20px;
+  .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 23px;
+  }
+
+  .game-logo {
+    padding-top: 0;
+  }
+
+  .crown {
+    height: 40px;
+    font-size: 39px;
+  }
+
+  .game-logo h1 {
+    font-size: clamp(30px, 8vw, 43px);
+  }
+
+  .game-logo p {
+    margin-top: 1px;
+    font-size: 11px;
+  }
+
+  .main-game-action {
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+
+  .ludo-launch-button {
+    min-height: 88px;
+  }
+
+  .mode-card {
+    gap: 3px;
+  }
+
+  .bottom-nav {
+    flex-basis: 62px;
+    min-height: 62px;
   }
 }
 
@@ -738,7 +815,7 @@ button {
    ========================================= */
 
 button:focus-visible {
-  outline: 3px solid #ffe47a;
+  outline: 3px solid #ffffff;
   outline-offset: 3px;
 }
 
@@ -746,7 +823,7 @@ button:focus-visible {
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
 }
