@@ -141,6 +141,7 @@ body::after {
    ========================================= */
 
 .topbar {
+  position: relative;
   flex: 0 0 68px;
   min-height: 68px;
   padding: 8px 14px;
@@ -208,6 +209,51 @@ body::after {
     inset 0 1px 5px #ffffff66,
     0 0 18px #8b35ff55;
   backdrop-filter: blur(15px);
+}
+
+/* =========================================
+   CACTUC BRAND — CENTER TOP BAR
+   ========================================= */
+
+.cactuc-brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  direction: ltr;
+  white-space: nowrap;
+  pointer-events: none;
+
+  font-family: Arial, sans-serif;
+  font-size: clamp(16px, 4.5vw, 22px);
+  font-weight: 900;
+  letter-spacing: 1.5px;
+
+  background: linear-gradient(
+    135deg,
+    #ff4a4a 0%,
+    #d50028 28%,
+    #850019 48%,
+    #29202c 72%,
+    #050505 100%
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+
+  filter:
+    drop-shadow(0 1px 1px #ffffffaa)
+    drop-shadow(0 2px 3px #ff1b3d88)
+    drop-shadow(0 0 7px #00000099);
 }
 
 /* =========================================
@@ -459,7 +505,7 @@ body::after {
 }
 
 /* =========================================
-   MAGIC STAR ANIMATION — EVERY 2 SECONDS
+   MAGIC STAR ANIMATION
    ========================================= */
 
 .mode-card::after,
@@ -758,6 +804,11 @@ body::after {
   .bottom-nav {
     flex-basis: 66px;
     min-height: 66px;
+  }
+
+  .cactuc-brand {
+    font-size: 15px;
+    letter-spacing: 1px;
   }
 }
 
