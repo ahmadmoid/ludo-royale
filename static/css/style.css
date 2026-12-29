@@ -889,3 +889,18 @@ button:focus-visible {
 .lr-action{min-height:43px;padding:9px 18px;border-radius:14px;background:linear-gradient(120deg,#00bd88,#168bff);border:1px solid #ffffff99;color:#fff;font-weight:800}
 #board3d canvas{touch-action:manipulation}
 .primary-button:disabled{opacity:.7;filter:saturate(.65)}
+
+
+/* Dynamic player indicators */
+.players-bar { flex-wrap: wrap; }
+.player-card { transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.player-card.active {
+  border-color: #ffe58a;
+  box-shadow: 0 0 0 2px #ffe58a55, 0 0 18px #ffe58a66;
+  transform: translateY(-2px);
+}
+.game-footer div.active {
+  border-color: #ffe58a;
+  color: #ffe58a;
+  box-shadow: 0 0 12px #ffe58a55;
+}
