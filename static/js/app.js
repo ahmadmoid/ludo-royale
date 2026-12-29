@@ -290,9 +290,9 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
       if (isLegal || isSelected) {
         const t = performance.now() / 650;
         ctx.save(); ctx.translate(x, y + radius * .72); ctx.rotate(t * Math.PI * 2);
-        ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.12, radius * .42, 0, -.18, Math.PI * 1.55);
+        ctx.beginPath(); ctx.arc(0, 0, radius * 1.16, 0, Math.PI * 2);
         ctx.strokeStyle = isSelected ? '#fff6a2' : palette[token.color].light;
-        ctx.lineWidth = Math.max(2, size * .075); ctx.lineCap = 'round'; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = size * .18; ctx.stroke();
+        ctx.lineWidth = Math.max(2, size * .055); ctx.lineCap = 'round'; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = size * .14; ctx.stroke();
         ctx.restore();
       }
       drawPawn(token.color, x, y, radius, isLegal, isSelected);
@@ -370,7 +370,7 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
     if (!result.ok) return;
     state = result.state;
     selectedToken = null;
-    if (diceValueEl) diceValueEl.textContent = String(value);
+    if (diceValueEl) diceValueEl.textContent = String(value);\n    rollButton.textContent = ['⚀','⚁','⚂','⚃','⚄','⚅'][value - 1];
     if (result.event === 'three-sixes-penalty') setStatus('سه بار پشت سر هم ۶ آمد؛ نوبت این بازیکن از دست رفت.');
     else if (result.event === 'no-legal-move') setStatus(value === 6 ? '۶ آمد، اما مهره قابل حرکت نداری؛ دوباره تاس بینداز.' : `عدد ${value} آمد؛ حرکت قانونی نداری.`);
     else setStatus(`عدد تاس ${value} است؛ یکی از مهره‌های روشن را انتخاب کن.`);
@@ -420,7 +420,7 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
     turnIndicator.textContent = currentLabel();
     turnIndicator.dataset.player = currentPlayer() || '';
     rollButton.disabled = state.phase !== 'roll' || !isHuman || state.phase === 'finished' || animatingMove;
-    if (diceValueEl && state.phase === 'roll' && !state.dice) diceValueEl.textContent = '—';
+    if (diceValueEl && state.phase === 'roll' && !state.dice) diceValueEl.textContent = '—';\n    if (state.phase === 'roll' && !state.dice) rollButton.textContent = '🎲';
     renderPlayerCards();
   }
 
