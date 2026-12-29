@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#073b91">
+  <meta name="theme-color" content="#180b3d">
   <meta name="description" content="بازی لودو رویال">
   <title>لودو رویال | LUDO ROYALE</title>
 
@@ -26,100 +27,111 @@
           </div>
         </div>
 
-        <div class="wallet">
-          <span>🪙 ۱۲,۵۰۰</span>
-          <span>💎 ۱۵۰</span>
-        </div>
-
         <button class="icon-button" aria-label="تنظیمات">⚙️</button>
       </header>
 
+      <!-- عنوان بازی -->
       <section class="game-logo">
-        <div class="crown">👑</div>
-        <h1><span>LUDO</span> ROYALE</h1>
-        <p>سلطان بازی لودو باش!</p>
+        <div class="crown" aria-hidden="true">👑</div>
 
-        <div class="logo-board">
-          <span class="logo-piece red">●</span>
-          <span class="logo-piece blue">●</span>
-          <span class="logo-piece green">●</span>
-          <span class="logo-piece yellow">●</span>
-          <div class="logo-dice">🎲</div>
-        </div>
+        <h1><span>LUDO</span> ROYALE</h1>
+
+        <p>سلطان بازی لودو باش!</p>
       </section>
 
-      <section class="menu-grid">
-        <button class="mode-card" data-mode="online">
-          <span class="mode-icon">🌍</span>
-          <strong>بازی آنلاین</strong>
-          <small>رقابت با بازیکنان</small>
+      <!-- دکمه اصلی لدو -->
+      <section class="main-game-action">
+        <button class="ludo-launch-button" type="button">
+          <span class="ludo-title">Ludo</span>
+          <span class="ludo-dice">🎲</span>
+          <span class="ludo-persian">لدو</span>
         </button>
+      </section>
 
-        <button class="mode-card" data-mode="private">
+      <!-- حالت‌های بازی -->
+      <section class="menu-grid">
+
+        <button class="mode-card" data-mode="private" type="button">
           <span class="mode-icon">⚔️</span>
           <strong>بازی خصوصی</strong>
           <small>دعوت از دوستان</small>
         </button>
 
-        <button class="mode-card" data-mode="friends">
-          <span class="mode-icon">👥</span>
-          <strong>با دوستان</strong>
-          <small>بازی گروهی</small>
-        </button>
-
-        <button class="mode-card" data-mode="bot">
+        <button class="mode-card" data-mode="bot" type="button">
           <span class="mode-icon">🤖</span>
           <strong>بازی با هوش مصنوعی</strong>
           <small>رقابت با ربات</small>
         </button>
 
-        <button class="mode-card" data-mode="local">
+        <button class="mode-card" data-mode="friends" type="button">
+          <span class="mode-icon">👥</span>
+          <strong>با دوستان</strong>
+          <small>بازی گروهی</small>
+        </button>
+
+        <button class="mode-card" data-mode="local" type="button">
           <span class="mode-icon">🎮</span>
           <strong>بازی محلی</strong>
           <small>چند نفر روی یک دستگاه</small>
         </button>
+
       </section>
 
-      <section class="extra-menu">
-        <button>🏆 مسابقات</button>
-        <button>🎁 جایزه روزانه</button>
-        <button>🎡 گردونه شانس</button>
-      </section>
-
+      <!-- نوار پایین -->
       <nav class="bottom-nav">
-        <button class="active">🏠<small>خانه</small></button>
-        <button>🎯<small>رویدادها</small></button>
-        <button>🎒<small>موجودی</small></button>
-        <button>👥<small>اجتماعی</small></button>
+        <button type="button">
+          👥
+          <small>اجتماعی</small>
+        </button>
+
+        <button type="button">
+          🎯
+          <small>رویدادها</small>
+        </button>
+
+        <button class="active" type="button">
+          🏠
+          <small>خانه</small>
+        </button>
       </nav>
+
     </section>
 
     <!-- صفحه بازی -->
     <section id="gameScreen" class="screen game-screen" hidden>
 
       <header class="game-header">
-        <button id="backButton" class="icon-button">⬅️</button>
-        <h2 id="gameModeTitle">بازی آنلاین</h2>
-        <button class="icon-button">⚙️</button>
+        <button id="backButton" class="icon-button" type="button">
+          ⬅️
+        </button>
+
+        <h2 id="gameModeTitle">بازی لدو</h2>
+
+        <button class="icon-button" type="button" aria-label="تنظیمات">
+          ⚙️
+        </button>
       </header>
 
       <section class="players-bar">
         <div class="player-card red-player">
           <div class="player-avatar">👤</div>
           <strong>بازیکن قرمز</strong>
-          <small>🪙 ۵,۲۰۰</small>
+          <small>بازیکن ۱</small>
         </div>
 
         <div class="player-card green-player">
           <div class="player-avatar">👤</div>
           <strong>بازیکن سبز</strong>
-          <small>🪙 ۸,۷۵۰</small>
+          <small>بازیکن ۲</small>
         </div>
       </section>
 
       <section class="board-area">
-        <div id="board3d" class="board3d"
-             aria-label="تخته بازی لودو"></div>
+        <div
+          id="board3d"
+          class="board3d"
+          aria-label="تخته بازی لودو">
+        </div>
       </section>
 
       <section class="game-controls">
@@ -127,7 +139,7 @@
           <span id="turnIndicator">نوبت بازیکن قرمز</span>
         </div>
 
-        <button id="rollButton" class="primary-button">
+        <button id="rollButton" class="primary-button" type="button">
           🎲 انداختن تاس
         </button>
 
