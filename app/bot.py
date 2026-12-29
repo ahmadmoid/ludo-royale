@@ -29,9 +29,9 @@ async def send_message(chat_id: int, text: str, reply_markup: dict | None = None
 def main_menu() -> dict:
     return {
         "keyboard": [[{
-            "text": "🎲 Play LUDO ROYALE",
+            "text": "🎲 ورود به بازی LUDO ROYALE",
             "web_app": {"url": settings.web_app_url},
-        }], [{"text": "ℹ️ About Game"}, {"text": "📖 How to Play"}]],
+        }], [{"text": "ℹ️ درباره بازی"}, {"text": "📖 راهنمای بازی"}]],
         "resize_keyboard": True,
         "is_persistent": True,
     }
