@@ -1,175 +1,152 @@
-
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover"
-  >
-
-  <meta name="theme-color" content="#10172b">
-
-  <meta
-    name="description"
-    content="LUDO ROYALE - A premium 3D Ludo gaming experience."
-  >
-
-  <meta name="mobile-web-app-capable" content="yes">
-
-  <title>LUDO ROYALE | 3D Ludo Arena</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#073b91">
+  <meta name="description" content="بازی لودو رویال">
+  <title>لودو رویال | LUDO ROYALE</title>
 
   <link rel="stylesheet" href="/static/css/style.css">
-
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 
 <body>
-
   <main class="app-shell">
 
-    <!-- Header -->
+    <!-- صفحه اصلی -->
+    <section id="homeScreen" class="screen home-screen">
 
-    <header class="topbar">
-
-      <div class="brand-mark" aria-hidden="true">♛</div>
-
-      <div>
-        <p class="eyebrow">THE CLASSIC, REIMAGINED</p>
-        <h1>LUDO <span>ROYALE</span></h1>
-      </div>
-
-      <div class="online-pill">
-        <i aria-hidden="true"></i>
-        ONLINE
-      </div>
-
-    </header>
-
-
-    <!-- Hero -->
-
-    <section class="hero">
-
-      <div>
-        <p class="eyebrow">WELCOME TO THE ARENA</p>
-
-        <h2>
-          Roll the dice.<br>
-          <span>Rule the board.</span>
-        </h2>
-
-        <p class="muted">
-          A premium 3D Ludo experience is taking shape.
-        </p>
-      </div>
-
-      <div class="hero-die" aria-hidden="true">⚄</div>
-
-    </section>
-
-
-    <!-- 3D Board -->
-
-    <section class="board-panel">
-
-      <div class="section-heading">
-
-        <div>
-          <p class="eyebrow">3D PREVIEW</p>
-          <h2>Royal Board</h2>
+      <header class="topbar">
+        <div class="profile">
+          <div class="avatar">👑</div>
+          <div>
+            <strong>بازیکن</strong>
+            <small>سطح ۱</small>
+          </div>
         </div>
 
-        <span class="preview-tag">PREVIEW</span>
+        <div class="wallet">
+          <span>🪙 ۱۲,۵۰۰</span>
+          <span>💎 ۱۵۰</span>
+        </div>
 
-      </div>
+        <button class="icon-button" aria-label="تنظیمات">⚙️</button>
+      </header>
 
-      <div
-        id="board3d"
-        class="board3d"
-        aria-label="Interactive 3D Ludo board preview"
-      ></div>
+      <section class="game-logo">
+        <div class="crown">👑</div>
+        <h1><span>LUDO</span> ROYALE</h1>
+        <p>سلطان بازی لودو باش!</p>
 
-      <p class="board-hint">
-        Drag to look around · Tap the button to roll
-      </p>
+        <div class="logo-board">
+          <span class="logo-piece red">●</span>
+          <span class="logo-piece blue">●</span>
+          <span class="logo-piece green">●</span>
+          <span class="logo-piece yellow">●</span>
+          <div class="logo-dice">🎲</div>
+        </div>
+      </section>
 
-      <button
-        id="rollButton"
-        class="primary-button"
-        type="button"
-        aria-label="Roll the dice"
-      >
-        🎲 Roll dice
-      </button>
+      <section class="menu-grid">
+        <button class="mode-card" data-mode="online">
+          <span class="mode-icon">🌍</span>
+          <strong>بازی آنلاین</strong>
+          <small>رقابت با بازیکنان</small>
+        </button>
 
-      <p
-        id="status"
-        class="status"
-        role="status"
-        aria-live="polite"
-      >
-        Your arena is ready for its first roll.
-      </p>
+        <button class="mode-card" data-mode="private">
+          <span class="mode-icon">⚔️</span>
+          <strong>بازی خصوصی</strong>
+          <small>دعوت از دوستان</small>
+        </button>
 
+        <button class="mode-card" data-mode="friends">
+          <span class="mode-icon">👥</span>
+          <strong>با دوستان</strong>
+          <small>بازی گروهی</small>
+        </button>
+
+        <button class="mode-card" data-mode="bot">
+          <span class="mode-icon">🤖</span>
+          <strong>بازی با هوش مصنوعی</strong>
+          <small>رقابت با ربات</small>
+        </button>
+
+        <button class="mode-card" data-mode="local">
+          <span class="mode-icon">🎮</span>
+          <strong>بازی محلی</strong>
+          <small>چند نفر روی یک دستگاه</small>
+        </button>
+      </section>
+
+      <section class="extra-menu">
+        <button>🏆 مسابقات</button>
+        <button>🎁 جایزه روزانه</button>
+        <button>🎡 گردونه شانس</button>
+      </section>
+
+      <nav class="bottom-nav">
+        <button class="active">🏠<small>خانه</small></button>
+        <button>🎯<small>رویدادها</small></button>
+        <button>🎒<small>موجودی</small></button>
+        <button>👥<small>اجتماعی</small></button>
+      </nav>
     </section>
 
+    <!-- صفحه بازی -->
+    <section id="gameScreen" class="screen game-screen" hidden>
 
-    <!-- Game Modes -->
+      <header class="game-header">
+        <button id="backButton" class="icon-button">⬅️</button>
+        <h2 id="gameModeTitle">بازی آنلاین</h2>
+        <button class="icon-button">⚙️</button>
+      </header>
 
-    <section class="mode-grid" aria-label="Game modes">
+      <section class="players-bar">
+        <div class="player-card red-player">
+          <div class="player-avatar">👤</div>
+          <strong>بازیکن قرمز</strong>
+          <small>🪙 ۵,۲۰۰</small>
+        </div>
 
-      <button class="mode-card" type="button">
+        <div class="player-card green-player">
+          <div class="player-avatar">👤</div>
+          <strong>بازیکن سبز</strong>
+          <small>🪙 ۸,۷۵۰</small>
+        </div>
+      </section>
 
-        <span aria-hidden="true">👥</span>
+      <section class="board-area">
+        <div id="board3d" class="board3d"
+             aria-label="تخته بازی لودو"></div>
+      </section>
 
-        <b>Play with friends</b>
+      <section class="game-controls">
+        <div class="current-player">
+          <span id="turnIndicator">نوبت بازیکن قرمز</span>
+        </div>
 
-        <small>Private rooms · Coming next</small>
+        <button id="rollButton" class="primary-button">
+          🎲 انداختن تاس
+        </button>
 
-      </button>
+        <p id="status" class="status" aria-live="polite">
+          آماده شروع بازی هستیم!
+        </p>
+      </section>
 
-
-      <button class="mode-card" type="button">
-
-        <span aria-hidden="true">🤖</span>
-
-        <b>Play with bots</b>
-
-        <small>Smart opponents · Coming next</small>
-
-      </button>
-
-
-      <button class="mode-card" type="button">
-
-        <span aria-hidden="true">🌍</span>
-
-        <b>Online players</b>
-
-        <small>Matchmaking · Coming next</small>
-
-      </button>
+      <footer class="game-footer">
+        <div>🔴 بازیکن قرمز</div>
+        <div>🔵 بازیکن آبی</div>
+        <div>🟢 بازیکن سبز</div>
+        <div>🟡 بازیکن زرد</div>
+      </footer>
 
     </section>
-
-
-    <!-- Footer -->
-
-    <footer>
-      LUDO ROYALE <span>•</span> PLAY WITH HONOUR
-    </footer>
 
   </main>
 
-
-  <!-- Game application -->
-
-  <script
-    type="module"
-    src="/static/js/app.js"
-  ></script>
-
+  <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>
