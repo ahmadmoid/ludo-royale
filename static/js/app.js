@@ -6,6 +6,7 @@
   const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand(); tg?.setHeaderColor?.('#25104a'); tg?.setBackgroundColor?.('#180b3d');
   const home = $('#homeScreen'), gameScreen = $('#gameScreen'), boardHost = $('#board3d');
   const statusEl = $('#status'), rollBtn = $('#rollButton'), turnEl = $('#turnIndicator');
+  const playersBar = $('.players-bar'), playersFooter = $('.game-footer');
   const colors = ['red','blue','yellow','green'];
   const labels = {red:'قرمز',blue:'آبی',yellow:'زرد',green:'سبز'};
   const hex = {red:'#ef334f',blue:'#168bff',yellow:'#ffd52e',green:'#00c98b'};
@@ -20,8 +21,27 @@
   function globalPos(c,p){return p<0||p>51?null:(startAt[c]+p)%52;}
   function legal(c,d){return state.tokens[c].map((p,i)=> (p===-1?d===6:p+d<=57)?i:-1).filter(i=>i>=0);}
   function nextTurn(extra=false){ if(state.winner)return; if(!extra) state.turn=(state.turn+1)%state.players.length; state.dice=null; state.legal=[]; rollBtn.disabled=false; updateLabels(); draw(); if(mode==='bot'&&player()==='blue') setTimeout(botTurn,650); }
-  function updateLabels(){ const c=player(); turnEl.textContent=`نوبت بازیکن ${labels[c]}`; rollBtn.textContent=state.dice?`🎲 تاس: ${state.dice} — مهره را انتخاب کن`:'🎲 انداختن تاس'; }
-  function enterGame(m){ state=newState(m); home.hidden=true; gameScreen.hidden=false; $('#gameModeTitle').textContent=m==='bot'?'بازی با هوش مصنوعی':m==='local'?'بازی محلی':'بازی لدو'; rollBtn.disabled=false; say('برای شروع، تاس را بینداز. برای خروج از خانه عدد ۶ لازم است.'); setupCanvas(); updateLabels(); draw(); }
+  function renderPlayers(){
+    if(!state)return;
+    const icons={red:'🔴',blue:'🔵',yellow:'🟡',green:'🟢'};
+    if(playersBar){
+      playersBar.innerHTML='';
+      state.players.forEach((c,index)=>{
+        const card=document.createElement('div');
+        card.className=`player-card ${c}-player${c===player()?' active':''}`;
+        const avatar=document.createElement('div');avatar.className='player-avatar';avatar.textContent=icons[c];
+        const name=document.createElement('strong');name.textContent=`بازیکن ${labels[c]}`;
+        const number=document.createElement('small');number.textContent=mode==='bot'&&c==='blue'?'هوش مصنوعی':`بازیکن ${index+1}`;
+        card.append(avatar,name,number);playersBar.appendChild(card);
+      });
+    }
+    if(playersFooter){
+      playersFooter.innerHTML='';
+      state.players.forEach(c=>{const item=document.createElement('div');item.textContent=`${icons[c]} بازیکن ${labels[c]}`;item.classList.toggle('active',c===player());playersFooter.appendChild(item);});
+    }
+  }
+  function updateLabels(){ const c=player(); turnEl.textContent=`نوبت بازیکن ${labels[c]}`; rollBtn.textContent=state.dice?`🎲 تاس: ${state.dice} — مهره را انتخاب کن`:'🎲 انداختن تاس'; renderPlayers(); }
+  function enterGame(m){ state=newState(m); home.hidden=true; gameScreen.hidden=false; $('#gameModeTitle').textContent=m==='bot'?'بازی با هوش مصنوعی':m==='local'?'بازی محلی چهار نفره':'بازی لدو'; rollBtn.disabled=false; say('برای شروع، تاس را بینداز. برای خروج از خانه عدد ۶ لازم است.'); setupCanvas(); updateLabels(); draw(); }
   function backHome(){ gameScreen.hidden=true; home.hidden=false; closeModal(); }
   function setupCanvas(){ boardHost.innerHTML=''; canvas=document.createElement('canvas'); canvas.setAttribute('aria-label','تخته تعاملی لودو'); boardHost.appendChild(canvas); ctx=canvas.getContext('2d'); resizeCanvas(); }
   function resizeCanvas(){ if(!canvas)return; const r=boardHost.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2); canvas.width=Math.floor(r.width*d); canvas.height=Math.floor(r.width*d); canvas.style.width='100%';canvas.style.height='100%';ctx.setTransform(d,0,0,d,0,0);canvasClick();draw(); }
@@ -46,11 +66,14 @@
     const extra=d===6||captured>0||state.tokens[c][i]===57;say(captured?`آفرین! ${captured} مهرهٔ حریف را زدی.`:'حرکت انجام شد.');draw();setTimeout(()=>nextTurn(extra),500);
   }
   canvasClick();
-  function canvasClick(){ if(!canvas)return; canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...hitTargets].reverse().find(t=>Math.hypot(t.x-x,t.y-y)<(canvas.clientWidth/15)*.42);if(hit)moveToken(hit.c,hit.i);}); }
-  function botTurn(){if(!state||state.winner||mode!=='bot'||player()!=='blue')return;roll(true);setTimeout(()=>{if(!state||state.dice===null||player()!=='blue')return;const options=state.legal.slice().sort((a,b)=>{const pa=state.tokens.blue[a],pb=state.tokens.blue[b];return (pb<0?100:pb)-(pa<0?100:pa);});if(options.length)moveToken('blue',options[0]);},1050);}
+  function canvasClick(){ if(!canvas||canvas.dataset.inputReady==='1')return; canvas.dataset.inputReady='1';
+    const handle=e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...hitTargets].reverse().find(t=>Math.hypot(t.x-x,t.y-y)<(canvas.clientWidth/15)*.48);if(hit)moveToken(hit.c,hit.i);};
+    canvas.addEventListener('pointerup',handle,{passive:false});
+  }
+  function botTurn(){if(!state||state.winner||mode!=='bot'||player()!=='blue')return;roll(true);setTimeout(()=>{if(!state||state.dice===null||player()!=='blue')return;const score=i=>{const p=state.tokens.blue[i];return p<0?1000:(p>=52?500+p:p);};const options=state.legal.slice().sort((a,b)=>score(b)-score(a));if(options.length)moveToken('blue',options[0]);},1050);}
   function showModal(title,body,actions=[]){closeModal();modal=document.createElement('div');modal.className='lr-modal-backdrop';modal.innerHTML=`<section class="lr-modal" role="dialog" aria-modal="true"><button class="lr-close" aria-label="بستن">×</button><h3>${title}</h3><p>${body}</p><div class="lr-modal-actions"></div></section>`;document.body.appendChild(modal);$('.lr-close',modal).onclick=closeModal;const box=$('.lr-modal-actions',modal);actions.forEach(a=>{const b=document.createElement('button');b.textContent=a.text;b.className='lr-action';b.onclick=()=>{closeModal();a.fn?.();};box.appendChild(b);});}
   function closeModal(){modal?.remove();modal=null;}
-  function settings(){showModal('تنظیمات بازی','تنظیمات صدای بازی و راهنمای قوانین.',[{text:'راهنما',fn:()=>showModal('راهنمای لودو','برای خارج‌کردن مهره از خانه عدد ۶ لازم است. مهره‌ها در مسیر حرکت می‌کنند؛ برای برد باید هر چهار مهره دقیقاً به خانهٔ پایانی برسند.',[{text:'متوجه شدم'}])},{text:'بستن'}]);}
+  function settings(){showModal('تنظیمات بازی','در این نسخه، راهنمای قوانین و گزینه‌های پایه در دسترس است. تنظیم صدای بازی پس از اضافه‌شدن موسیقی فعال می‌شود.',[{text:'راهنمای بازی',fn:()=>showModal('راهنمای لودو','برای خارج‌کردن مهره از خانه عدد ۶ لازم است. سپس مهره را به اندازه عدد تاس حرکت بده. روی خانه امن مهره‌ات زده نمی‌شود و برای رسیدن به مقصد باید عدد دقیق بیاوری. هر چهار مهره را به مقصد برسان تا برنده شوی.',[{text:'متوجه شدم'}])},{text:'بستن'}]);}
   function chooseMode(m){ if(m==='private'||m==='friends'){showModal(m==='private'?'بازی خصوصی':'بازی با دوستان','برای بازی آنلاین واقعی، اتصال ربات، نشانی HTTPS و پایگاه دادهٔ پایدار باید تنظیم شده باشد. در این نسخه، بازی محلی و مقابل هوش مصنوعی قابل اجراست.',[{text:'بازی محلی',fn:()=>enterGame('local')},{text:'فعلاً نه'}]);return;} enterGame(m); }
   $$('.mode-card').forEach(b=>b.addEventListener('click',()=>chooseMode(b.dataset.mode)));
   $('.ludo-launch-button')?.addEventListener('click',()=>enterGame('local'));
