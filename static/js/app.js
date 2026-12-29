@@ -18,6 +18,7 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
   const statusEl = $('#status');
   const rollButton = $('#rollButton');
   const turnIndicator = $('#turnIndicator');
+  const diceValueEl = $('#diceValue');
   const playersBar = $('.players-bar');
   const playersFooter = $('.game-footer');
   const colorNames = { red: 'قرمز', blue: 'آبی', yellow: 'زرد', green: 'سبز' };
@@ -37,6 +38,8 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
   let botTimer = null;
   let resizeObserver = null;
   let selectedToken = null;
+  let animatingMove = false;
+  let ringFrame = 0;
 
   function setStatus(message) { if (statusEl) statusEl.textContent = message; }
   function currentPlayer() { return state?.turn ?? null; }
@@ -284,6 +287,14 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
       const radius = size * (token.zone === 'base' ? .29 : .28);
       const isLegal = token.color === state.turn && state.legalMoves.includes(token.index);
       const isSelected = selectedToken?.color === token.color && selectedToken?.index === token.index;
+      if (isLegal || isSelected) {
+        const t = performance.now() / 650;
+        ctx.save(); ctx.translate(x, y + radius * .72); ctx.rotate(t * Math.PI * 2);
+        ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.12, radius * .42, 0, -.18, Math.PI * 1.55);
+        ctx.strokeStyle = isSelected ? '#fff6a2' : palette[token.color].light;
+        ctx.lineWidth = Math.max(2, size * .075); ctx.lineCap = 'round'; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = size * .18; ctx.stroke();
+        ctx.restore();
+      }
       drawPawn(token.color, x, y, radius, isLegal, isSelected);
       hitTargets.push({ x, y: y - radius * .12, radius: radius * 1.2, color: token.color, index: token.index });
     });
@@ -300,6 +311,10 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
     ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, size * .09);
     ctx.strokeRect(size * .035, size * .035, side - size * .07, side - size * .07);
     ctx.restore();
+    if (state.phase === 'move' && !animatingMove && !isBotTurn() && !ringFrame) {
+      const tick = () => { if (state?.phase === 'move' && !animatingMove && !isBotTurn()) { drawBoard(); ringFrame = requestAnimationFrame(tick); } else { ringFrame = 0; } };
+      ringFrame = requestAnimationFrame(tick);
+    } else if (state.phase !== 'move' && ringFrame) { cancelAnimationFrame(ringFrame); ringFrame = 0; }
   }
 
   function onBoardPointer(event) {
@@ -313,10 +328,29 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
     if (hit) tryMove(hit.color, hit.index);
   }
 
-  function tryMove(color, index) {
-    const result = moveToken(state, color, index);
+  async function tryMove(color, index) {
+    if (animatingMove) return;
+    const before = state;
+    const result = moveToken(before, color, index);
     if (!result.ok) return;
+    animatingMove = true;
+    if (ringFrame) { cancelAnimationFrame(ringFrame); ringFrame = 0; }
+    const from = before.tokens[color][index];
+    const to = result.state.tokens[color][index];
+    const steps = from === BASE ? 1 : Math.max(1, to - from);
+    const startAt = from === BASE ? 0 : from;
+    const duration = 112;
+    for (let step = 1; step <= steps; step++) {
+      const progress = from === BASE ? 0 : startAt + step;
+      state = { ...before, tokens: Object.fromEntries(COLORS.map(c => [c, before.tokens[c].slice()])) };
+      state.tokens[color][index] = progress;
+      state.legalMoves = before.legalMoves;
+      state.phase = 'move';
+      drawBoard();
+      await new Promise(resolve => setTimeout(resolve, duration));
+    }
     state = result.state;
+    animatingMove = false;
     selectedToken = null;
     const event = state.lastEvent;
     if (state.phase === 'finished') {
@@ -324,17 +358,19 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
     }
     if (event.captured?.length) setStatus(`آفرین! ${event.captured.length} مهره حریف را زدی؛ نوبت اضافه داری.`);
     else if (event.reachedFinish) setStatus('یک مهره را به مقصد رساندی!');
-    else setStatus('حرکت انجام شد.');
+    else setStatus('');
     updateInterface(); drawBoard(); scheduleBot();
   }
 
   function roll(fromBot = false) {
     if (!state || state.phase !== 'roll' || state.winner || (isBotTurn() && !fromBot)) return;
+    rollButton.classList.remove('rolling'); void rollButton.offsetWidth; rollButton.classList.add('rolling');
     const value = 1 + Math.floor(Math.random() * 6);
     const result = rollDice(state, value);
     if (!result.ok) return;
     state = result.state;
     selectedToken = null;
+    if (diceValueEl) diceValueEl.textContent = String(value);
     if (result.event === 'three-sixes-penalty') setStatus('سه بار پشت سر هم ۶ آمد؛ نوبت این بازیکن از دست رفت.');
     else if (result.event === 'no-legal-move') setStatus(value === 6 ? '۶ آمد، اما مهره قابل حرکت نداری؛ دوباره تاس بینداز.' : `عدد ${value} آمد؛ حرکت قانونی نداری.`);
     else setStatus(`عدد تاس ${value} است؛ یکی از مهره‌های روشن را انتخاب کن.`);
@@ -382,13 +418,15 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
     if (!state) return;
     const isHuman = !isBotTurn();
     turnIndicator.textContent = currentLabel();
-    rollButton.disabled = state.phase !== 'roll' || !isHuman || state.phase === 'finished';
-    rollButton.textContent = state.phase === 'move' ? `🎲 تاس: ${state.dice} — مهره روشن را انتخاب کن` : '🎲 انداختن تاس';
+    turnIndicator.dataset.player = currentPlayer() || '';
+    rollButton.disabled = state.phase !== 'roll' || !isHuman || state.phase === 'finished' || animatingMove;
+    if (diceValueEl && state.phase === 'roll' && !state.dice) diceValueEl.textContent = '—';
     renderPlayerCards();
   }
 
   function renderPlayerCards() {
     const icons = { red: '🔴', blue: '🔵', yellow: '🟡', green: '🟢' };
+    if (!playersBar || !playersFooter) return;
     playersBar.replaceChildren(); playersFooter.replaceChildren();
     state.players.forEach((color, index) => {
       const card = document.createElement('div');
