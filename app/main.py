@@ -85,19 +85,19 @@ async def telegram_webhook(
     if not chat_id or not text:
         return {"ok": True}
 
-    if text.startswith("/start") or text == "🎲 Play LUDO ROYALE":
+    if text.startswith("/start") or text == "🎲 ورود به بازی LUDO ROYALE":
         await send_message(
             chat_id,
             "👑 به LUDO ROYALE خوش آمدی!\n\nبرای ورود به بازی، دکمهٔ زیر را بزن.",
             main_menu(),
         )
-    elif text in {"ℹ️ About Game", "/about"}:
+    elif text in {"ℹ️ درباره بازی", "/about"}:
         await send_message(
             chat_id,
             "👑 LUDO ROYALE\nبازی لودوی چهارنفره با قوانین کلاسیک، بازی مقابل هوش مصنوعی و حالت چندنفره.",
             main_menu(),
         )
-    elif text in {"📖 How to Play", "/help"}:
+    elif text in {"📖 راهنمای بازی", "/help"}:
         await send_message(
             chat_id,
             "📖 راهنمای بازی\n۱. برای خارج‌کردن مهره از خانه عدد ۶ بینداز.\n۲. مهره را به اندازه عدد تاس حرکت بده.\n۳. برای رسیدن به خانهٔ پایانی عدد دقیق لازم است.\n۴. هر چهار مهره را به مقصد برسان تا برنده شوی!",
