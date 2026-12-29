@@ -216,30 +216,17 @@
           <img src="/static/assets/icon-settings.png" alt="تنظیمات">
         </button>
       </header>
-      <section class="players-bar">
-        <!-- کارت بازیکنان بر اساس حالت انتخاب‌شده توسط app.js ساخته می‌شود. -->
-      </section>
       <section class="board-area">
-        <div
-          id="board3d"
-          class="board3d"
-          aria-label="تخته بازی لودو">
-        </div>
+        <div id="board3d" class="board3d" aria-label="تخته بازی لودو"></div>
       </section>
       <section class="game-controls">
-        <div class="current-player">
-          <span id="turnIndicator">نوبت بازیکن قرمز</span>
+        <div class="dice-row">
+          <span id="turnIndicator" class="turn-indicator" aria-live="polite">نوبت بازیکن قرمز</span>
+          <button id="rollButton" class="dice-button" type="button" aria-label="انداختن تاس">🎲</button>
+          <span id="diceValue" class="dice-value" aria-live="polite">—</span>
         </div>
-        <button id="rollButton" class="primary-button" type="button">
-          🎲 انداختن تاس
-        </button>
-        <p id="status" class="status" aria-live="polite">
-          آماده شروع بازی هستیم!
-        </p>
+        <p id="status" class="status" aria-live="polite" hidden></p>
       </section>
-      <footer class="game-footer">
-        <!-- فهرست بازیکنان فعال در اینجا نمایش داده می‌شود. -->
-      </footer>
     </section>
   </main>
   <script type="module" src="/static/js/app.js"></script>
