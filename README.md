@@ -26,3 +26,29 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python -m compileall -q app
 ```
+
+## Board engine update (LUDO ROYALE)
+
+The board client is organized into three browser modules:
+
+- `static/js/board-layout.js` — the 15×15 board path, four home lanes, start squares and safe-star positions.
+- `static/js/game-engine.js` — deterministic turn, dice, movement, capture, exact-finish, consecutive-six and ranking rules.
+- `static/js/app.js` — Canvas board rendering, player interface, local play and the basic bot opponent.
+
+The board currently uses a custom Canvas renderer with layered gradients, highlights and shadows for a raised, 2.5D appearance. It does not yet use a real Three.js/WebGL 3D scene; `static/three.min.js` in the original archive was an empty placeholder and is not loaded by this board.
+
+### Board rule tests
+
+Run the client-engine tests with Node.js 22 or later:
+
+```bash
+node --test tests/test_game_engine.mjs
+```
+
+Run the Python rules tests with:
+
+```bash
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+The browser-side game engine and Python rules are tested separately. The Telegram Web App still needs a real-device integration test after deployment.
