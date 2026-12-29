@@ -1,19 +1,81 @@
+
 import httpx
+
 from app.config import settings
 
 
-async def send_message(chat_id: int, text: str, reply_markup: dict | None = None) -> None:
+TELEGRAM_API = "https://api.telegram.org"
+
+
+async def telegram_request(method: str, payload: dict) -> dict:
     if not settings.bot_token:
-        return
-    payload = {"chat_id": chat_id, "text": text}
+        raise RuntimeError("Telegram bot token is not configured.")
+
+    url = (
+        f"{TELEGRAM_API}/bot"
+        f"{settings.bot_token}/{method}"
+    )
+
+    async with httpx.AsyncClient(timeout=20) as client:
+        response = await client.post(url, json=payload)
+        response.raise_for_status()
+
+        result = response.json()
+
+        if not result.get("ok"):
+            raise RuntimeError(
+                result.get("description", "Telegram API error.")
+            )
+
+        return result
+
+
+async def send_message(
+    chat_id: int,
+    text: str,
+    reply_markup: dict | None = None
+) -> dict | None:
+
+    if not settings.bot_token:
+        return None
+
+    payload = {
+        "chat_id": chat_id,
+        "text": text,
+    }
+
     if reply_markup:
         payload["reply_markup"] = reply_markup
-    async with httpx.AsyncClient(timeout=15) as client:
-        response = await client.post(
-            f"https://api.telegram.org/bot{settings.bot_token}/sendMessage", json=payload
-        )
-        response.raise_for_status()
+
+    return await telegram_request("sendMessage", payload)
 
 
 def main_menu() -> dict:
-    return {"keyboard": [[{"text": "🎲 Play LUDO ROYALE", "web_app": {"url": settings.web_app_url}}]], "resize_keyboard": True}
+    return {
+        "keyboard": [
+            [
+                {
+                    "text": "🎲 Play LUDO ROYALE",
+                    "web_app": {
+                        "url": settings.web_app_url
+                    }
+                }
+            ],
+            [
+                {
+                    "text": "ℹ️ About Game",
+                },
+                {
+                    "text": "📖 How to Play",
+                }
+            ]
+        ],
+        "resize_keyboard": True,
+        "is_persistent": True,
+    }
+
+
+def remove_keyboard() -> dict:
+    return {
+        "remove_keyboard": True
+    }
