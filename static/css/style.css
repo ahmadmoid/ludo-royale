@@ -878,3 +878,14 @@ button:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+/* Interactive game overlays */
+.lr-modal-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:#080318c9;backdrop-filter:blur(12px)}
+.lr-modal{position:relative;width:min(100%,420px);padding:28px 20px 20px;border:1px solid #ffffffa8;border-radius:25px;background:linear-gradient(145deg,#42146f,#180b3d 72%);box-shadow:0 20px 70px #000b,inset 0 1px 5px #ffffff55;text-align:center;color:#fff}
+.lr-modal h3{margin:4px 30px 12px;color:#ffe58a;font-size:22px}
+.lr-modal p{margin:0 0 20px;line-height:1.9;font-size:14px;color:#f4eaff}
+.lr-close{position:absolute;top:9px;left:12px;width:34px;height:34px;border-radius:50%;background:#ffffff20;color:#fff;font-size:25px;line-height:1}
+.lr-modal-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.lr-action{min-height:43px;padding:9px 18px;border-radius:14px;background:linear-gradient(120deg,#00bd88,#168bff);border:1px solid #ffffff99;color:#fff;font-weight:800}
+#board3d canvas{touch-action:manipulation}
+.primary-button:disabled{opacity:.7;filter:saturate(.65)}
