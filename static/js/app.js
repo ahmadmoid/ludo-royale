@@ -1,13 +1,12 @@
 
 import * as THREE from "https://esm.sh/three@0.161.0";
-import { OrbitControls } from "https://esm.sh/three@0.161.0/examples/jsm/controls/OrbitControls.js";
 
-// ----------------------------------
-// Telegram initialization
-// ----------------------------------
+// ==========================================
+// LUDO ROYALE - FIXED CLASSIC BOARD
+// ==========================================
 
+// Telegram
 const tg = window.Telegram?.WebApp;
-
 tg?.ready();
 tg?.expand();
 
@@ -16,24 +15,48 @@ const status = document.querySelector("#status");
 const rollButton = document.querySelector("#rollButton");
 
 if (!host || !status || !rollButton) {
-    throw new Error("Game elements are missing from index.html");
+    throw new Error("عناصر بازی در index.html پیدا نشدند.");
 }
 
-// ----------------------------------
-// Scene setup
-// ----------------------------------
+// ==========================================
+// COLORS
+// ==========================================
+
+const COLORS = {
+    red: 0xf12e50,
+    blue: 0x168bff,
+    yellow: 0xffd52e,
+    green: 0x00d99a,
+    white: 0xffffff,
+    board: 0xf4f0e8,
+    dark: 0x15213c
+};
+
+const PLAYERS = [
+    { name: "قرمز", color: COLORS.red, row: 0, col: 0 },
+    { name: "آبی", color: COLORS.blue, row: 0, col: 9 },
+    { name: "زرد", color: COLORS.yellow, row: 9, col: 9 },
+    { name: "سبز", color: COLORS.green, row: 9, col: 0 }
+];
+
+const TILE = 0.52;
+const BOARD_SIZE = 15;
+
+// ==========================================
+// SCENE
+// ==========================================
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#121c32");
+scene.background = new THREE.Color(0x10142c);
 
-const camera = new THREE.PerspectiveCamera(
-    35,
-    1,
-    0.1,
-    100
+const camera = new THREE.OrthographicCamera(
+    -4.8, 4.8, 4.8, -4.8, 0.1, 100
 );
 
-camera.position.set(7, 9, 10);
+camera.position.set(0, 14, 0.01);
+camera.lookAt(0, 0, 0);
+
+// Fixed camera: no OrbitControls.
 
 const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -44,329 +67,430 @@ renderer.setPixelRatio(
     Math.min(window.devicePixelRatio || 1, 2)
 );
 
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 host.appendChild(renderer.domElement);
 
-// ----------------------------------
-// Camera controls
-// ----------------------------------
-
-const controls = new OrbitControls(
-    camera,
-    renderer.domElement
-);
-
-controls.enableDamping = true;
-controls.dampingFactor = 0.06;
-controls.enablePan = false;
-controls.minDistance = 9;
-controls.maxDistance = 19;
-controls.maxPolarAngle = Math.PI / 2.15;
-controls.target.set(0, 0, 0);
-
-// ----------------------------------
-// Lighting
-// ----------------------------------
+// ==========================================
+// LIGHTING
+// ==========================================
 
 scene.add(
-    new THREE.HemisphereLight(
-        0xffffff,
-        0x39435b,
-        2
-    )
+    new THREE.HemisphereLight(0xffffff, 0x536080, 2.2)
 );
 
-const keyLight = new THREE.DirectionalLight(
-    0xffe2b0,
-    3
-);
+const mainLight = new THREE.DirectionalLight(0xffffff, 2.5);
+mainLight.position.set(-4, 10, -5);
+mainLight.castShadow = true;
+mainLight.shadow.mapSize.set(2048, 2048);
+scene.add(mainLight);
 
-keyLight.position.set(5, 9, 6);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
-
-scene.add(keyLight);
-
-const fillLight = new THREE.DirectionalLight(
-    0x8ebaff,
-    1.2
-);
-
-fillLight.position.set(-6, 5, -5);
+const fillLight = new THREE.DirectionalLight(0x8a9dff, 1.1);
+fillLight.position.set(5, 8, 5);
 scene.add(fillLight);
 
-// ----------------------------------
-// Board
-// ----------------------------------
+// ==========================================
+// BOARD GROUP
+// ==========================================
 
 const board = new THREE.Group();
 scene.add(board);
 
-function box(
-    w, h, d,
+function material(color, options = {}) {
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.65,
+        metalness: 0.02,
+        ...options
+    });
+}
+
+function addBox(
+    parent,
+    width,
+    height,
+    depth,
     color,
-    x, y, z,
-    metallic = false
+    x,
+    y,
+    z,
+    options = {}
 ) {
     const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({
-            color,
-            roughness: metallic ? 0.28 : 0.65,
-            metalness: metallic ? 0.12 : 0.02
-        })
+        new THREE.BoxGeometry(width, height, depth),
+        material(color, options)
     );
 
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
 
-    board.add(mesh);
-
+    parent.add(mesh);
     return mesh;
 }
 
+function cellPosition(row, col) {
+    return {
+        x: (col - 7) * TILE,
+        z: (row - 7) * TILE
+    };
+}
+
 // Board base
-box(8.4, 0.35, 8.4, "#d8c6a0", 0, -0.2, 0, true);
-box(8.05, 0.12, 8.05, "#f5ead1", 0, 0.03, 0);
+addBox(
+    board,
+    8.05,
+    0.28,
+    8.05,
+    0x9b7650,
+    0,
+    -0.18,
+    0
+);
 
-// ----------------------------------
-// Player colors and homes
-// ----------------------------------
+addBox(
+    board,
+    7.92,
+    0.08,
+    7.92,
+    COLORS.board,
+    0,
+    0,
+    0
+);
 
-const colors = [
-    "#d83b45",
-    "#2d78d5",
-    "#e9bd42",
-    "#2da66c"
-];
+// ==========================================
+// TRACK TILES
+// ==========================================
 
-const homes = [
-    [-2.55, -2.55],
-    [2.55, -2.55],
-    [2.55, 2.55],
-    [-2.55, 2.55]
-];
+const trackGroup = new THREE.Group();
+board.add(trackGroup);
 
-const tokenPositions = [
-    [-0.48, -0.48],
-    [0.48, -0.48],
-    [-0.48, 0.48],
-    [0.48, 0.48]
-];
+for (let row = 0; row < BOARD_SIZE; row++) {
+    for (let col = 0; col < BOARD_SIZE; col++) {
+        const inVertical = col >= 6 && col <= 8;
+        const inHorizontal = row >= 6 && row <= 8;
 
-homes.forEach(([x, z], playerIndex) => {
-    const color = colors[playerIndex];
+        if (!inVertical && !inHorizontal) continue;
 
-    box(
-        3, 0.10, 3,
-        color,
-        x, 0.12, z,
-        true
-    );
+        const { x, z } = cellPosition(row, col);
 
-    box(
-        2.05, 0.07, 2.05,
-        "#f7f0df",
-        x, 0.22, z
-    );
+        const tileColor = 0xfaf8f2;
 
-    const tokenMaterial = new THREE.MeshStandardMaterial({
-        color,
-        roughness: 0.22,
-        metalness: 0.18
-    });
-
-    const tokenGeometry = new THREE.CylinderGeometry(
-        0.23,
-        0.27,
-        0.22,
-        32
-    );
-
-    tokenPositions.forEach(([dx, dz]) => {
-        const token = new THREE.Mesh(
-            tokenGeometry,
-            tokenMaterial
+        addBox(
+            trackGroup,
+            TILE * 0.96,
+            0.045,
+            TILE * 0.96,
+            tileColor,
+            x,
+            0.07,
+            z
         );
-
-        token.position.set(
-            x + dx,
-            0.43,
-            z + dz
-        );
-
-        token.castShadow = true;
-        token.receiveShadow = true;
-
-        board.add(token);
-
-        const top = new THREE.Mesh(
-            new THREE.CylinderGeometry(
-                0.16,
-                0.16,
-                0.035,
-                32
-            ),
-            new THREE.MeshStandardMaterial({
-                color: "#fff0c9",
-                roughness: 0.3
-            })
-        );
-
-        top.position.set(
-            x + dx,
-            0.56,
-            z + dz
-        );
-
-        board.add(top);
-    });
-});
-
-// ----------------------------------
-// Main track
-// ----------------------------------
-
-const tile = 0.52;
-
-for (let r = 0; r < 15; r++) {
-    for (let c = 0; c < 15; c++) {
-        const inVertical = c >= 6 && c <= 8;
-        const inHorizontal = r >= 6 && r <= 8;
-
-        if (!inVertical && !inHorizontal) {
-            continue;
-        }
-
-        const x = (c - 7) * tile;
-        const z = (r - 7) * tile;
-
-        const trackTile = new THREE.Mesh(
-            new THREE.BoxGeometry(
-                tile * 0.96,
-                0.055,
-                tile * 0.96
-            ),
-            new THREE.MeshStandardMaterial({
-                color: "#eee5d3",
-                roughness: 0.72
-            })
-        );
-
-        trackTile.position.set(x, 0.16, z);
-        trackTile.receiveShadow = true;
-
-        board.add(trackTile);
     }
 }
 
-// ----------------------------------
-// Home lanes
-// ----------------------------------
+// ==========================================
+// FOUR PLAYER HOME AREAS
+// ==========================================
 
-for (let i = 0; i < 6; i++) {
-    const offset = (i - 2.5) * tile;
+const homeGroup = new THREE.Group();
+board.add(homeGroup);
 
-    box(
-        0.48, 0.07, 0.48,
-        colors[0],
-        offset, 0.22, -tile * 6.5
+const homeTokens = [];
+
+PLAYERS.forEach((player, playerIndex) => {
+    const startX = player.col;
+    const startZ = player.row;
+
+    const centerX = (startX === 0 ? -2.34 : 2.34);
+    const centerZ = (startZ === 0 ? -2.34 : 2.34);
+
+    // Colored home background
+    addBox(
+        homeGroup,
+        TILE * 6,
+        0.10,
+        TILE * 6,
+        player.color,
+        centerX,
+        0.10,
+        centerZ
     );
 
-    box(
-        0.48, 0.07, 0.48,
-        colors[1],
-        tile * 6.5, 0.22, offset
+    // White inner area
+    addBox(
+        homeGroup,
+        TILE * 4.35,
+        0.08,
+        TILE * 4.35,
+        0xffffff,
+        centerX,
+        0.20,
+        centerZ
     );
 
-    box(
-        0.48, 0.07, 0.48,
-        colors[2],
-        offset, 0.22, tile * 6.5
+    // Inner border
+    const innerSize = TILE * 4.35;
+
+    const frameMaterial = material(0xffffff, {
+        roughness: 0.35
+    });
+
+    const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(innerSize, 0.035, innerSize),
+        frameMaterial
     );
 
-    box(
-        0.48, 0.07, 0.48,
-        colors[3],
-        -tile * 6.5, 0.22, offset
+    frame.position.set(centerX, 0.245, centerZ);
+    frame.castShadow = true;
+    homeGroup.add(frame);
+
+    // Four token spaces
+    const spacing = 0.56;
+
+    const tokenOffsets = [
+        [-spacing / 2, -spacing / 2],
+        [spacing / 2, -spacing / 2],
+        [-spacing / 2, spacing / 2],
+        [spacing / 2, spacing / 2]
+    ];
+
+    tokenOffsets.forEach(([dx, dz], tokenIndex) => {
+        const tokenGroup = new THREE.Group();
+
+        const base = new THREE.Mesh(
+            new THREE.CylinderGeometry(
+                0.19,
+                0.23,
+                0.16,
+                32
+            ),
+            material(player.color, {
+                metalness: 0.18,
+                roughness: 0.25
+            })
+        );
+
+        base.position.y = 0.12;
+        base.castShadow = true;
+        tokenGroup.add(base);
+
+        const top = new THREE.Mesh(
+            new THREE.SphereGeometry(
+                0.17,
+                32,
+                24
+            ),
+            material(player.color, {
+                metalness: 0.15,
+                roughness: 0.22
+            })
+        );
+
+        top.scale.y = 0.65;
+        top.position.y = 0.22;
+        top.castShadow = true;
+        tokenGroup.add(top);
+
+        const highlight = new THREE.Mesh(
+            new THREE.SphereGeometry(0.045, 16, 16),
+            material(0xffffff, {
+                roughness: 0.2,
+                emissive: 0xffffff,
+                emissiveIntensity: 0.12
+            })
+        );
+
+        highlight.position.set(-0.06, 0.29, -0.05);
+        tokenGroup.add(highlight);
+
+        tokenGroup.position.set(
+            centerX + dx,
+            0.28,
+            centerZ + dz
+        );
+
+        homeGroup.add(tokenGroup);
+
+        homeTokens.push({
+            player: playerIndex,
+            token: tokenIndex,
+            mesh: tokenGroup,
+            homeX: centerX + dx,
+            homeZ: centerZ + dz
+        });
+    });
+});
+
+// ==========================================
+// COLORED HOME LANES
+// ==========================================
+
+function addLane(row, col, color) {
+    const { x, z } = cellPosition(row, col);
+
+    addBox(
+        board,
+        TILE * 0.96,
+        0.065,
+        TILE * 0.96,
+        color,
+        x,
+        0.12,
+        z
     );
 }
 
-// Center
-box(
-    1.5, 0.12, 1.5,
-    "#d7b36b",
-    0, 0.24, 0,
-    true
+// Red lane
+for (let col = 1; col <= 5; col++) {
+    addLane(7, col, COLORS.red);
+}
+
+// Blue lane
+for (let row = 1; row <= 5; row++) {
+    addLane(row, 7, COLORS.blue);
+}
+
+// Yellow lane
+for (let col = 9; col <= 13; col++) {
+    addLane(7, col, COLORS.yellow);
+}
+
+// Green lane
+for (let row = 9; row <= 13; row++) {
+    addLane(row, 7, COLORS.green);
+}
+
+// ==========================================
+// CENTER FINISH AREA
+// ==========================================
+
+const center = new THREE.Group();
+board.add(center);
+
+function addTriangle(color, rotation) {
+    const shape = new THREE.Shape();
+
+    shape.moveTo(0, 0);
+    shape.lineTo(1.5, 0);
+    shape.lineTo(0, 1.5);
+    shape.closePath();
+
+    const geometry = new THREE.ShapeGeometry(shape);
+
+    const mesh = new THREE.Mesh(
+        geometry,
+        new THREE.MeshStandardMaterial({
+            color,
+            side: THREE.DoubleSide,
+            roughness: 0.5
+        })
+    );
+
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.rotation.z = rotation;
+    mesh.position.y = 0.19;
+
+    center.add(mesh);
+}
+
+addTriangle(COLORS.red, 0);
+addTriangle(COLORS.blue, Math.PI / 2);
+addTriangle(COLORS.yellow, Math.PI);
+addTriangle(COLORS.green, -Math.PI / 2);
+
+// Center decorative circle
+const centerCircle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.24, 0.06, 40),
+    material(0xffffff, {
+        metalness: 0.15,
+        roughness: 0.3
+    })
 );
 
-// ----------------------------------
-// 3D Dice
-// ----------------------------------
+centerCircle.position.y = 0.25;
+center.add(centerCircle);
+
+// ==========================================
+// DICE TEXTURES
+// ==========================================
+
+function createDiceTexture(number) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#fffaf0";
+    ctx.fillRect(0, 0, 256, 256);
+
+    ctx.fillStyle = "#18233d";
+
+    const positions = {
+        1: [[128, 128]],
+        2: [[65, 65], [191, 191]],
+        3: [[65, 65], [128, 128], [191, 191]],
+        4: [[65, 65], [191, 65], [65, 191], [191, 191]],
+        5: [[65, 65], [191, 65], [128, 128], [65, 191], [191, 191]],
+        6: [[65, 55], [191, 55], [65, 128], [191, 128], [65, 201], [191, 201]]
+    };
+
+    for (const [x, y] of positions[number]) {
+        ctx.beginPath();
+        ctx.arc(x, y, 20, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    return texture;
+}
+
+const diceTextures = [1, 2, 3, 4, 5, 6].map(createDiceTexture);
+
+const diceMaterials = diceTextures.map(texture =>
+    new THREE.MeshStandardMaterial({
+        map: texture,
+        roughness: 0.28
+    })
+);
 
 const dice = new THREE.Group();
 scene.add(dice);
 
 const diceBody = new THREE.Mesh(
     new THREE.BoxGeometry(0.72, 0.72, 0.72),
-    new THREE.MeshStandardMaterial({
-        color: "#fffaf0",
-        roughness: 0.25
-    })
+    diceMaterials
 );
 
 diceBody.castShadow = true;
 dice.add(diceBody);
 
-dice.position.set(0, 1.3, 0);
+dice.position.set(0, 0.95, 0);
 
-// Dice dots
-const dotMaterial = new THREE.MeshStandardMaterial({
-    color: "#17233b",
-    roughness: 0.35
-});
-
-function addDot(x, y, z) {
-    const dot = new THREE.Mesh(
-        new THREE.SphereGeometry(0.055, 16, 16),
-        dotMaterial
-    );
-
-    dot.position.set(x, y, z);
-    dice.add(dot);
-}
-
-const dotPositions = [
-    [-0.17, 0.17],
-    [0, 0],
-    [0.17, -0.17],
-    [-0.17, -0.17],
-    [0.17, 0.17],
-    [-0.17, 0],
-    [0.17, 0]
-];
-
-dotPositions.forEach(([x, y]) => {
-    addDot(x, y, 0.365);
-});
-
-// ----------------------------------
-// Responsive rendering
-// ----------------------------------
+// ==========================================
+// RESIZE
+// ==========================================
 
 function resize() {
     const width = host.clientWidth;
     const height = host.clientHeight;
 
-    if (!width || !height) {
-        return;
-    }
+    if (!width || !height) return;
 
-    camera.aspect = width / height;
+    const aspect = width / height;
+    const viewSize = 4.8;
+
+    camera.left = -viewSize * aspect;
+    camera.right = viewSize * aspect;
+    camera.top = viewSize;
+    camera.bottom = -viewSize;
+
     camera.updateProjectionMatrix();
 
     renderer.setSize(width, height);
@@ -374,107 +498,122 @@ function resize() {
 
 const resizeObserver = new ResizeObserver(resize);
 resizeObserver.observe(host);
-
 resize();
 
-// ----------------------------------
-// Animation loop
-// ----------------------------------
+// ==========================================
+// DICE ROLL
+// ==========================================
 
 let rolling = false;
 let animationFrame = 0;
 
-function animate() {
-    animationFrame = requestAnimationFrame(animate);
-
-    controls.update();
-
-    if (!rolling) {
-        dice.rotation.y += 0.002;
-    }
-
-    renderer.render(scene, camera);
-}
-
-animate();
-
-// ----------------------------------
-// Dice rolling
-// ----------------------------------
-
-rollButton.addEventListener("click", () => {
-    if (rolling) {
-        return;
-    }
+function rollDice() {
+    if (rolling) return;
 
     rolling = true;
     rollButton.disabled = true;
 
     const value = Math.floor(Math.random() * 6) + 1;
 
-    const started = performance.now();
-    const duration = 1000;
+    status.textContent = "🎲 تاس در حال چرخش است...";
 
-    const initialX = dice.rotation.x;
-    const initialY = dice.rotation.y;
+    const start = performance.now();
+    const duration = 1100;
 
-    status.textContent = "🎲 Rolling dice...";
+    const startRotation = {
+        x: dice.rotation.x,
+        y: dice.rotation.y,
+        z: dice.rotation.z
+    };
 
-    function spin(now) {
-        const elapsed = now - started;
-        const progress = Math.min(elapsed / duration, 1);
-
-        const easing = 1 - Math.pow(1 - progress, 3);
+    function animateRoll(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
 
         dice.rotation.x =
-            initialX + easing * Math.PI * 4;
+            startRotation.x + ease * Math.PI * 5;
 
         dice.rotation.y =
-            initialY + easing * Math.PI * 5;
+            startRotation.y + ease * Math.PI * 6;
 
         dice.rotation.z =
-            easing * Math.PI * 2;
+            startRotation.z + ease * Math.PI * 4;
 
         if (progress < 1) {
-            requestAnimationFrame(spin);
+            requestAnimationFrame(animateRoll);
         } else {
+            // Show the rolled number on the upper face.
+            diceMaterials[2].map = diceTextures[value - 1];
+            diceMaterials[2].needsUpdate = true;
+
             dice.rotation.set(0, 0, 0);
 
             status.textContent =
-                `🎲 You rolled a ${value}. Game movement will be connected in the next milestone.`;
+                `🎲 عدد تاس شما: ${value}`;
 
             rolling = false;
             rollButton.disabled = false;
         }
     }
 
-    requestAnimationFrame(spin);
-});
+    requestAnimationFrame(animateRoll);
+}
 
-// ----------------------------------
-// Game mode buttons
-// ----------------------------------
+rollButton.addEventListener("click", rollDice);
+
+// ==========================================
+// MODE BUTTONS
+// ==========================================
 
 document.querySelectorAll(".mode-card").forEach(card => {
     card.addEventListener("click", () => {
-        const title = card.querySelector("b");
+        const title =
+            card.querySelector("strong") ||
+            card.querySelector("b");
 
         const modeName = title
             ? title.textContent.trim()
-            : "Game mode";
+            : "بازی";
 
         status.textContent =
-            `${modeName}: Coming soon!`;
+            `${modeName} به‌زودی فعال می‌شود.`;
     });
 });
 
-// ----------------------------------
-// Cleanup
-// ----------------------------------
+// ==========================================
+// RENDER LOOP
+// ==========================================
+
+function animate() {
+    animationFrame = requestAnimationFrame(animate);
+
+    // No camera movement. Board stays fixed.
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// ==========================================
+// CLEANUP
+// ==========================================
 
 window.addEventListener("beforeunload", () => {
     cancelAnimationFrame(animationFrame);
     resizeObserver.disconnect();
-    controls.dispose();
+
     renderer.dispose();
+
+    scene.traverse(object => {
+        if (object.geometry) object.geometry.dispose();
+        if (object.material) {
+            const materials = Array.isArray(object.material)
+                ? object.material
+                : [object.material];
+
+            materials.forEach(item => {
+                if (item.map) item.map.dispose();
+                item.dispose();
+            });
+        }
+    });
 });
