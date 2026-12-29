@@ -52,7 +52,8 @@ import { TRACK_PATH as track, HOME_LANES as lanes, HOME_BASES as homes, START_CE
     selectedToken = null;
     homeScreen.hidden = true;
     gameScreen.hidden = false;
-    $('#gameModeTitle').textContent = mode === 'bot' ? 'بازی با هوش مصنوعی' : 'بازی محلی';
+    const modeTitle = $('#gameModeTitle');
+    if (modeTitle) modeTitle.textContent = mode === 'bot' ? 'بازی با هوش مصنوعی' : 'بازی محلی';
     setStatus('برای بیرون آوردن مهره از خانه، عدد ۶ لازم است.');
     setupCanvas();
     updateInterface();
