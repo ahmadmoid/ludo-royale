@@ -980,3 +980,22 @@ button:focus-visible {
 .status{display:none!important}
 .players-bar,.game-footer{display:none!important}
 @media(max-height:760px){.game-header{flex-basis:42px;min-height:42px}.dice-button{width:64px;height:64px;font-size:37px}.board-area{padding-top:2px}.dice-row{grid-template-columns:1fr 66px 1fr}}
+
+/* LUDO ROYALE V3 — compact dark board layout */
+:root{--navy:#050b18;--purple:#101a36;--red:#9e1724;--green:#08643c;--gold:#9b7600}
+.game-screen{min-height:100svh!important;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)!important;background:linear-gradient(155deg,#030713f2,#0a1730ed 48%,#030713f5)!important}
+.compact-game-header{min-height:42px!important;height:42px;padding:3px 8px!important;background:transparent!important;border:0!important;justify-content:flex-start!important}
+.compact-game-header h2,.compact-game-header>button:not(#backButton){display:none!important}
+.back-pill{border:1px solid #64748b;background:linear-gradient(145deg,#1c2943,#090f20);color:#f8fafc;border-radius:14px;padding:7px 13px;font:800 13px inherit;box-shadow:0 3px 10px #0008}
+.board-area{flex:1 1 auto!important;min-height:0!important;width:100%;padding:3px 1px!important;display:flex;align-items:center;justify-content:center}
+.board3d{width:min(100%,calc(100svh - 170px))!important;max-width:none!important;aspect-ratio:1!important;border-radius:10px!important;border:2px solid #8b9bb6!important;background:#07101f!important;box-shadow:0 12px 30px #000b,inset 0 0 0 1px #ffffff22!important;backdrop-filter:none!important}
+.game-controls{flex:0 0 auto;padding:5px 10px calc(7px + env(safe-area-inset-bottom))!important}
+.dice-row{display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:12px!important;max-width:none!important}
+.turn-indicator{order:1;justify-self:auto!important;min-width:78px;text-align:center;padding:8px 13px!important;border-radius:13px!important;background:#111c31!important;border:1px solid #8190aa!important;color:#fff!important;font-size:13px!important;box-shadow:0 3px 12px #0008!important}
+.dice-button{order:2;width:58px!important;height:58px!important;min-width:58px!important;border-radius:18px!important;font-size:34px!important;background:radial-gradient(circle at 30% 20%,#64748b,#26364f 55%,#0b1425)!important;border:2px solid #aebbd0!important;box-shadow:0 4px 0 #020617,0 0 16px #64748b55,inset 0 2px 5px #fff5!important}
+.dice-button.rolling{animation:diceTumble 1.05s cubic-bezier(.25,.65,.3,1)!important}
+@keyframes diceTumble{0%{transform:rotate(0) scale(1)}20%{transform:rotate(75deg) scale(1.04)}45%{transform:rotate(190deg) scale(.98)}70%{transform:rotate(285deg) scale(1.02)}100%{transform:rotate(360deg) scale(1)}}
+.dice-value{display:none!important}
+.status{display:none!important}
+body{background:#030713!important}
+@media(max-height:740px){.board3d{width:min(100%,calc(100svh - 145px))!important}.compact-game-header{height:34px!important;min-height:34px!important}}
